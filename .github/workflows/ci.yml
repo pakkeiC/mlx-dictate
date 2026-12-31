@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  daemon-tests:
+    name: Python Daemon Tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync dependencies & run pytest
+        working-directory: daemon
+        run: |
+          uv sync
+          uv run pytest -v
+
+  swift-build:
+    name: Swift macOS App Build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build MLXDictate Swift target
+        run: swift build --package-path app -c release
